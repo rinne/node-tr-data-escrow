@@ -254,6 +254,8 @@ tag     16 bytes (GCM auth tag, appended last)
 
 The content key is *not* in the file — it is in the corresponding
 `file[id].payload`, sealed under the escrow key.
+The container is specified in full — byte layout, procedures, and test
+vectors — in [ENCRYPTED-FILE-FORMAT.md](ENCRYPTED-FILE-FORMAT.md).
 
 **Compression.** File content may be streamed through a zlib compression
 filter before encryption. The `comp` byte names it: `0` = none, `1` = deflate,

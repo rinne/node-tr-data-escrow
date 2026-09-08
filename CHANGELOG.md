@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.3] - 2026-09-08
+
+No functional changes.
+
+### Added
+
+- `ENCRYPTED-FILE-FORMAT.md`: a complete specification of the TRDE
+  container — the AES-256-GCM file-encryption format of `files/<file-id>`,
+  unchanged since 1.0.0 — with the byte layout, compression codes, writer
+  and reader procedures, limits, verified test vectors, and security
+  considerations; sufficient for an independent compatible implementation.
+  The document is included in the published package.
+- `test/trde-format.test.ts`: the document's test vectors checked against
+  the reference codec, the reference codec checked against an independent
+  writer and reader implemented from the document alone, and the
+  document's reader rejection rules.
+
 ## [4.0.2] - 2026-07-11
 
 ### Fixed
