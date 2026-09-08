@@ -4,6 +4,43 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.0] - 2026-09-08
+
+**The on-disk format is unchanged — every escrow ever written decrypts
+unchanged — and the public API is unchanged too.** The major version marks
+the new runtime dependency and the removal of the in-package codec.
+
+### Changed
+
+- The encrypted-file codec (the `TRDE` container: streamed AES-256-GCM with
+  optional compression, atomic file placement) is no longer in this package.
+  It was extracted, unchanged, into
+  [`tr-data-encrypt`](https://www.npmjs.com/package/tr-data-encrypt) (its
+  1.0.0 is this package's 4.0.3 codec; 1.1.0 added random-access readers),
+  and this package now depends on it at `^1.1.0`. The writer imports only
+  `tr-data-encrypt/encrypt`, so the main entry still loads zero decryption
+  code; the reader imports only `tr-data-encrypt/decrypt`. Gone:
+  `src/trde.ts`, `src/trde-encrypt.ts`, `src/trde-decrypt.ts`, and the
+  writer's `streamEncryptToFile`. The exported types `TrdeSource` and
+  `CompressionName` keep their names as aliases of tr-data-encrypt's
+  `DataSource` and `CompressionName`.
+- `ENCRYPTED-FILE-FORMAT.md` and its conformance test moved to
+  tr-data-encrypt with the code; the README links to the specification
+  there. The document is no longer in the published package.
+- TypeScript build: `module` and `moduleResolution` are now `node16`, which
+  the dependency's subpath exports require; the emitted CommonJS is
+  unchanged.
+- The `build` script removes `dist` before compiling, so stale outputs of
+  deleted sources can no longer end up in a published tarball.
+
+### Added
+
+- Golden fixture `test/fixtures/escrow-4.0.3/`: a complete escrow written
+  by 4.0.3 — data items, one file per compression code, cleartext and
+  sealed references, advisory expiry — with its test secret key, and a test
+  that opens it and decrypts everything through every reader method. The
+  compatibility guard for this and every future refactor.
+
 ## [4.0.3] - 2026-09-08
 
 No functional changes.

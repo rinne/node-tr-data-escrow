@@ -1,9 +1,4 @@
-import { createWriteStream } from 'node:fs';
-import { open, unlink } from 'node:fs/promises';
-import type { Readable } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
-import { encryptTrde } from './trde-encrypt';
-import type { CompressionName } from './trde';
+import { open } from 'node:fs/promises';
 import { AUTO_KID_PREFIX } from './auto-key';
 import { ML_KEM_VARIANTS, ML_KEM_JWE_ALG_SUFFIX, type MlKemVariant } from './key-gen';
 
@@ -106,40 +101,6 @@ export function validateEscrowKey(key: unknown): EscrowKeyInfo {
   }
 
   throw new TypeError('escrowKey.kty must be "RSA", "EC" or "AKP"');
-}
-
-/**
- * Writer-side placement of one encrypted file: streams the TRDE container
- * produced by {@link encryptTrde} into `destPath` (inside the escrow's
- * temporary directory) and fsyncs it. Atomicity is provided by the
- * whole-escrow-directory rename at commit, so no per-file rename happens
- * here. On any failure the partial destination file is removed before the
- * error propagates.
- */
-export async function streamEncryptToFile(
-  src: Readable,
-  fileKeyJwk: Record<string, unknown>,
-  destPath: string,
-  compression: CompressionName,
-): Promise<void> {
-  try {
-    // `wx` fails if the destination somehow already exists (id collision).
-    await pipeline(
-      encryptTrde(src, fileKeyJwk, compression),
-      createWriteStream(destPath, { flags: 'wx' }),
-    );
-    // Flush the blob to disk; the commit-time directory rename is only durable
-    // if the contents are.
-    const fh = await open(destPath, 'r+');
-    try {
-      await fh.sync();
-    } finally {
-      await fh.close();
-    }
-  } catch (err) {
-    await unlink(destPath).catch(() => {});
-    throw err;
-  }
 }
 
 /**

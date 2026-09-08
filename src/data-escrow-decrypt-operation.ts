@@ -1,11 +1,18 @@
 import type { Readable } from 'node:stream';
-import { UnknownFileIdError } from './decrypt-errors';
 import {
-  decryptTrdeToBuffer,
-  decryptTrdeToFile,
-  decryptTrdeToStream,
-  type TrdeSource,
-} from './trde-decrypt';
+  decryptToBuffer,
+  decryptToFile,
+  decryptToStream,
+  type DataSource,
+} from 'tr-data-encrypt/decrypt';
+import { UnknownFileIdError } from './decrypt-errors';
+
+/**
+ * Where an encrypted file container comes from — a path, a `Buffer`, or a
+ * `Readable` — as accepted by the reader methods. An alias of
+ * tr-data-encrypt's `DataSource`, kept under its historical name.
+ */
+export type TrdeSource = DataSource;
 
 /**
  * A manifest node that carries a `payload` token, augmented with its decrypted
@@ -110,7 +117,8 @@ export class DataEscrowDecryptOperation {
    * Resolves to `true`.
    */
   async decryptFile(fileId: string, source: TrdeSource, destination: string): Promise<true> {
-    return decryptTrdeToFile(source, this.#fileKey(fileId), destination);
+    await decryptToFile(source, this.#fileKey(fileId), destination);
+    return true;
   }
 
   /**
@@ -121,7 +129,7 @@ export class DataEscrowDecryptOperation {
    * `'error'` event on the stream and the caller must discard the output.
    */
   async decryptFileToStream(fileId: string, source: TrdeSource): Promise<Readable> {
-    return decryptTrdeToStream(source, this.#fileKey(fileId));
+    return decryptToStream(source, this.#fileKey(fileId));
   }
 
   /**
@@ -129,7 +137,7 @@ export class DataEscrowDecryptOperation {
    * verified before return; only for files that fit in memory.
    */
   async decryptFileToBuffer(fileId: string, source: TrdeSource): Promise<Buffer> {
-    return decryptTrdeToBuffer(source, this.#fileKey(fileId));
+    return decryptToBuffer(source, this.#fileKey(fileId));
   }
 
   /**

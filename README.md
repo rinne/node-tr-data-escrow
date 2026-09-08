@@ -30,8 +30,10 @@ similar.
   ([auto key](#auto-key)) or in a [key vault](#key-vault) — the latter enforces
   a hard, hands-off expiry (the key is deleted at expiry). Both are off by
   default; when unused, nothing changes.
-- **No database, no services** for the core. Runtime dependency:
-  [`tr-jwe`](https://www.npmjs.com/package/tr-jwe); the optional key-vault layer
+- **No database, no services** for the core. Runtime dependencies:
+  [`tr-jwe`](https://www.npmjs.com/package/tr-jwe) and
+  [`tr-data-encrypt`](https://www.npmjs.com/package/tr-data-encrypt) (the
+  file codec, extracted from this package); the optional key-vault layer
   adds [`tr-key-vault-client`](https://www.npmjs.com/package/tr-key-vault-client),
   loaded lazily only when used.
 
@@ -238,34 +240,28 @@ Nothing is enforced across escrows (there is no index).
 
 ### Encrypted file container
 
-`files/<file-id>` is a self-describing AES-256-GCM container:
+`files/<file-id>` is a **TRDE container**: one AES-256-GCM message whose
+20-byte cleartext header (magic `TRDE`, version, cipher, compression code,
+12-byte IV) is authenticated as GCM additional data, followed by the
+ciphertext and the 16-byte tag. The content key is *not* in the file — it is
+in the corresponding `file[id].payload`, sealed under the escrow key.
 
-```
-magic   "TRDE"  (4 bytes)
-version 0x01     (1 byte)
-enc     0x01     (1 byte, = AES-256-GCM)
-comp    0x00     (1 byte, compression; see below)
-ivlen   0x0C     (1 byte, = 12)
-iv      12 bytes
-                      ← the header above is authenticated as GCM AAD
-ciphertext …
-tag     16 bytes (GCM auth tag, appended last)
-```
-
-The content key is *not* in the file — it is in the corresponding
-`file[id].payload`, sealed under the escrow key.
-The container is specified in full — byte layout, procedures, and test
-vectors — in [ENCRYPTED-FILE-FORMAT.md](ENCRYPTED-FILE-FORMAT.md).
+Since 5.0.0 the codec lives in
+[`tr-data-encrypt`](https://www.npmjs.com/package/tr-data-encrypt), which
+was extracted from this package; the format is unchanged since 1.0.0, and
+every escrow ever written decrypts unchanged. The container is specified in
+full — byte layout, procedures, and test vectors — in that package's
+[ENCRYPTED-FILE-FORMAT.md](https://github.com/rinne/node-tr-data-encrypt/blob/main/ENCRYPTED-FILE-FORMAT.md).
+Any TRDE reader, `tr-data-encrypt` included, opens a vault file given the
+content key from the manifest.
 
 **Compression.** File content may be streamed through a zlib compression
-filter before encryption. The `comp` byte names it: `0` = none, `1` = deflate,
-`2` = gzip, `3` = brotli, `4` = zstd (reserved, not yet enabled). This byte in
-the container header — authenticated but not encrypted — is the **only** place
-the compression is recorded; it appears in neither the manifest nor any
-payload. A reader decrypts first, then reverses the named compression.
-Selected via the `compression` option: constructor default (`"none"`),
-overridable per escrow in `createEscrow` options, overridable again per file
-in `addFile*` options.
+filter before encryption: `none` (default), `deflate`, `gzip`, or `brotli`
+(`zstd` is reserved, not yet enabled). The compression is recorded only in
+the container header — authenticated but not encrypted — never in the
+manifest or any payload; a reader decrypts first, then reverses it. Selected
+via the `compression` option: constructor default, overridable per escrow in
+`createEscrow` options, overridable again per file in `addFile*` options.
 
 ## API
 

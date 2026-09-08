@@ -1,6 +1,6 @@
 {
     "name": "tr-data-escrow",
-    "version": "4.0.3",
+    "version": "5.0.0",
     "description": "Cryptographic escrow of JSON data and files into a filesystem vault. Data and file keys are encrypted to a public escrow key (RSA-OAEP or ECDH-ES) as JWE; files are streamed AES-256-GCM. Each escrow is a self-contained, atomically placed directory.",
     "keywords": [
         "escrow",
@@ -33,20 +33,20 @@
         "README.md",
         "CHANGELOG.md",
         "JWE-KEY-EMBEDDING.md",
-        "ENCRYPTED-FILE-FORMAT.md",
         "LICENSE"
     ],
     "engines": {
         "node": ">=24"
     },
     "scripts": {
-        "build": "tsc -p tsconfig.json",
+        "build": "rm -rf dist && tsc -p tsconfig.json",
         "pretest": "npm run build",
         "test": "vitest run",
         "prepack": "npm run build"
     },
     "dependencies": {
         "optist": "^2.0.1",
+        "tr-data-encrypt": "^1.1.0",
         "tr-jwe": "^2.1.0",
         "tr-key-vault-client": "^1.0.0"
     },

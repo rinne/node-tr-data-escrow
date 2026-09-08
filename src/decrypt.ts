@@ -13,7 +13,7 @@ export type {
   DecryptedItem,
   DecryptedPayload,
 } from './data-escrow-decrypt-operation';
-export type { TrdeSource } from './trde-decrypt';
+export type { TrdeSource } from './data-escrow-decrypt-operation';
 export {
   EscrowIntegrityError,
   UnknownEscrowKeyError,

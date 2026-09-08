@@ -5,8 +5,8 @@ import { basename, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { encrypt } from 'tr-jwe';
 import { cipherKeyGen } from './key-gen';
-import { streamEncryptToFile, fsyncDir } from './vault';
-import { validateCompression, type CompressionName } from './trde';
+import { encryptToFile, validateCompression, type CompressionName } from 'tr-data-encrypt/encrypt';
+import { fsyncDir } from './vault';
 import { ReferenceConflictError } from './errors';
 import { serializeGuard, validateName, validateReference } from './util';
 import type { KvVault } from './kv';
@@ -311,7 +311,7 @@ export class DataEscrowOperation {
       name,
       key: fileKey,
     });
-    await streamEncryptToFile(src, fileKey, join(this.#ctx.tmpDir, 'files', id), compression);
+    await encryptToFile(src, fileKey, join(this.#ctx.tmpDir, 'files', id), { compression });
     this.#fileEntries.set(id, { ref, payload });
     return id;
   }

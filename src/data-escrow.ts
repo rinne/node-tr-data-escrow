@@ -31,7 +31,7 @@ import {
   type KvOption,
 } from './kv';
 import { validateEscrowKey, type EscrowKeyInfo } from './vault';
-import { validateCompression, type CompressionName } from './trde';
+import { validateCompression, type CompressionName } from 'tr-data-encrypt/encrypt';
 import {
   validateReference,
   validateDefaultExpiresAfter,

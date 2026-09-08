@@ -2,7 +2,7 @@
  * Shared validation and expiry helpers. All escrow timestamps follow the JWT
  * convention: integer unix seconds.
  */
-import type { CompressionName } from './trde';
+import type { CompressionName } from 'tr-data-encrypt/encrypt';
 import type { AutoKeyAlgorithm, AutoKeyCrv } from './auto-key';
 import type { KvKeyAlgorithm, KvKeyCrv, KvOption } from './kv';
 

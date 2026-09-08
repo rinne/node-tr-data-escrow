@@ -1,0 +1,17 @@
+{
+  "secretKey": {
+    "kty": "EC",
+    "x": "KhAq07RG9bfd7AIavyHAfE_sjY9Z3QM1y_-q58pGCdQ",
+    "y": "LUsc1tsIqyldf99Nqq_e49eVUPe9I3Wd4SWOjz8GO6M",
+    "crv": "P-256",
+    "d": "xkmm9Ypc5TXIjZq81UQpUQdFlT_A9N1qpxQNWqY3P2E",
+    "kid": "fixture-escrow-key"
+  },
+  "publicKey": {
+    "kty": "EC",
+    "x": "KhAq07RG9bfd7AIavyHAfE_sjY9Z3QM1y_-q58pGCdQ",
+    "y": "LUsc1tsIqyldf99Nqq_e49eVUPe9I3Wd4SWOjz8GO6M",
+    "crv": "P-256",
+    "kid": "fixture-escrow-key"
+  }
+}

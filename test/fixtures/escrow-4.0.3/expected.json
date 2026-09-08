@@ -1,0 +1,55 @@
+{
+  "writtenBy": "tr-data-escrow 4.0.3",
+  "generated": "2026-09-08",
+  "escrowId": "45eab6eb-a7b4-436d-9aab-f0671f19931f",
+  "reference": "fixture-4.0.3",
+  "encryptedReference": "sealed-fixture-ref",
+  "data": {
+    "4423c6f3-137f-4384-a501-53d7de939c56": {
+      "value": {
+        "kind": "object",
+        "numbers": [
+          1,
+          2,
+          3
+        ],
+        "nested": {
+          "ok": true,
+          "text": "ünïcödé ✓"
+        }
+      },
+      "reference": "data-object",
+      "encryptedReference": "sealed-data-object"
+    },
+    "1848d8d5-1d3f-47c9-8101-441fdc19a8d4": {
+      "value": "a plain string data item"
+    }
+  },
+  "files": {
+    "ffebfc0f-c041-4a68-8e0b-c0bc09c7e535": {
+      "name": "none.txt",
+      "reference": "file-none",
+      "compression": "none",
+      "content": "content/none.txt"
+    },
+    "5b1d8a3b-6aeb-4031-bdc0-098418d1beac": {
+      "name": "deflate.txt",
+      "reference": "file-deflate",
+      "compression": "deflate",
+      "content": "content/deflate.txt"
+    },
+    "6f27bd67-419c-4ffd-a85d-b6ec502f7ce8": {
+      "name": "gzip.txt",
+      "reference": "file-gzip",
+      "encryptedReference": "sealed-file-gzip",
+      "compression": "gzip",
+      "content": "content/gzip.txt"
+    },
+    "7b46b41a-f787-46a6-9457-aa1443304f66": {
+      "name": "brotli.txt",
+      "reference": "file-brotli",
+      "compression": "brotli",
+      "content": "content/brotli.txt"
+    }
+  }
+}

@@ -11,4 +11,4 @@ export type {
 } from './data-escrow-operation';
 export type { AutoKeyAlgorithm } from './auto-key';
 export { ReferenceConflictError } from './errors';
-export type { CompressionName } from './trde';
+export type { CompressionName } from 'tr-data-encrypt/encrypt';

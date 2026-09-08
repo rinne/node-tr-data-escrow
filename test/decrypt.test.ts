@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import { promisify } from 'node:util';
 import { decrypt as jweDecrypt } from 'tr-jwe';
-import { cipherKeyGen, type Jwk } from 'tr-jwk';
+import type { Jwk } from 'tr-jwk';
 import { DataEscrow } from '../src/index';
 import {
   DataEscrowDecrypt,
@@ -15,8 +15,6 @@ import {
   UnknownFileIdError,
   type DataEscrowDecryptOperation,
 } from '../src/decrypt';
-import { encryptTrde } from '../src/trde-encrypt';
-import { decryptTrdeToBuffer, decryptTrdeToFile, decryptTrdeToStream } from '../src/trde-decrypt';
 import { makeVaultDir, ecEscrowKeys, rsaEscrowKeys, escrowDir, readManifest } from './helpers';
 
 const execFileAsync = promisify(execFile);
@@ -396,46 +394,6 @@ describe('destroy() semantics', () => {
     // the operation holds its own key material and keeps working
     expect(op.data().metadata.payloadData.id).toBe(built.manifest.metadata.id);
     expect(await op.decryptFileToBuffer(built.fileId, blobPath(built))).toEqual(built.fileContent);
-  });
-});
-
-describe('TRDE codec (class-independent)', () => {
-  const key = cipherKeyGen('A256GCM');
-
-  it('encryptTrde -> decryptTrdeTo* round-trips for every compression mode', async () => {
-    const content = Buffer.concat([Buffer.from('codec '.repeat(1000)), randomBytes(500)]);
-    for (const compression of ['none', 'deflate', 'gzip', 'brotli'] as const) {
-      const container = await collect(encryptTrde(Readable.from(content), key, compression));
-      expect(container.subarray(0, 4).toString('ascii')).toBe('TRDE');
-      expect(await decryptTrdeToBuffer(container, key)).toEqual(content);
-      expect(await collect(await decryptTrdeToStream(container, key))).toEqual(content);
-    }
-  });
-
-  it('decryptTrdeToFile writes atomically; a wrong key never produces output', async () => {
-    const dir = makeVaultDir();
-    const content = randomBytes(2048);
-    const container = await collect(encryptTrde(Readable.from(content), key, 'gzip'));
-    const dest = join(dir, 'plain.bin');
-    await expect(decryptTrdeToFile(container, key, dest)).resolves.toBe(true);
-    expect(readFileSync(dest)).toEqual(content);
-
-    const wrongKey = cipherKeyGen('A256GCM');
-    const dest2 = join(dir, 'never.bin');
-    await expect(decryptTrdeToFile(container, wrongKey, dest2)).rejects.toThrow();
-    expect(readdirSync(dir).sort()).toEqual(['plain.bin']);
-    await expect(decryptTrdeToBuffer(container, wrongKey)).rejects.toThrow();
-  });
-
-  it('handles empty plaintext', async () => {
-    const container = await collect(encryptTrde(Readable.from(Buffer.alloc(0)), key, 'none'));
-    expect(await decryptTrdeToBuffer(container, key)).toEqual(Buffer.alloc(0));
-  });
-
-  it('validates the content key JWK', async () => {
-    const container = await collect(encryptTrde(Readable.from(Buffer.from('x')), key, 'none'));
-    await expect(decryptTrdeToBuffer(container, {})).rejects.toThrow(TypeError);
-    await expect(decryptTrdeToBuffer(container, { k: 'AAAA' })).rejects.toThrow(TypeError);
   });
 });
 
