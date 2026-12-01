@@ -4,6 +4,25 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.1.0] - 2026-12-01
+
+**The on-disk format and the public API are unchanged.** Dependency update.
+
+### Changed
+
+- `tr-jwe` is now required at `^2.2.0`. Its `decrypt` bounds the inflated
+  size of a `zip: "DEF"` payload (64 MiB by default), so a manifest token
+  crafted with the escrow public key cannot make the reader inflate a
+  decompression bomb. This package never compresses its JWE payloads, so
+  no escrow written by any release comes near the limit. The ambient
+  `tr-jwe` type shim declares the new optional `decrypt` options argument.
+- `tr-key-vault-client` is now required at `^2.0.0` (the same library API;
+  the major version marks its Node >= 20 engines and optist 3).
+- `optist` (the option parser of `escrow` and `decrypt-escrow`) is now at
+  `^3.0.2`. A command-line usage error is now printed with the usage text
+  to standard error instead of standard output; `--help` output still goes
+  to standard output, and `--help=x` is now an error.
+
 ## [5.0.0] - 2026-09-08
 
 **The on-disk format is unchanged — every escrow ever written decrypts

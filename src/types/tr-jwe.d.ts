@@ -27,8 +27,13 @@ declare module 'tr-jwe' {
     options: EncryptOptions & { extendedReturn: true },
   ): ExtendedResult;
 
+  export interface DecryptOptions {
+    /** Upper bound in bytes for an inflated `zip: "DEF"` payload (default 64 MiB). Since tr-jwe 2.2.0. */
+    maxDecompressedLength?: number;
+  }
+
   /** Decrypt a compact JWE token and return the parsed JSON payload. */
-  export function decrypt(token: string, jwk: Record<string, unknown>): unknown;
+  export function decrypt(token: string, jwk: Record<string, unknown>, options?: DecryptOptions): unknown;
 
   /** Return the content-encryption key of a token as an `oct` JWK. */
   export function unwrap(token: string, jwk: Record<string, unknown>): Record<string, unknown>;
